@@ -389,6 +389,20 @@ button{font:inherit;color:inherit}
 .act{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
 @media (min-width:900px){.act{font-size:12px}}
 @media (max-height:700px){.activity-feature .reward{display:none}.pstep p{font-size:0}.pstep p b{font-size:13px;margin-top:6px}.pstep{padding-bottom:4px}.pz-head span{display:none}}
+
+/* ---------- πάνελ κειμένου που κατεβαίνει / ανεβαίνει ---------- */
+.grab{display:flex;justify-content:center;align-items:center;width:100%;padding:8px 0 6px;margin:-10px 0 0;background:none;border:0;cursor:pointer;touch-action:none}
+.grab i{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.5)}
+.cbody{overflow:hidden;max-height:70vh;transition:max-height .35s ease,opacity .25s ease}
+.mini{display:none;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--paper);padding:2px 0 4px;cursor:pointer;min-width:0}
+.mini span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:12px}
+body.capmin .cbody{max-height:0;opacity:0}
+body.capmin .mini{display:flex}
+body.capmin .rail{opacity:0;pointer-events:none}
+.rail{transition:opacity .25s ease}
+body.capmin .caption{background:linear-gradient(rgba(8,10,14,0),rgba(8,10,14,.55));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.grab{display:none}body.capmin .caption{width:auto}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}.draw{stroke-dashoffset:0}
@@ -1000,6 +1014,37 @@ button{font:inherit;color:inherit}
   }));
   document.getElementById('pzReset').addEventListener('click',shuffle);
   shuffle();
+})();
+</script>
+
+<script>
+/* Το πάνελ κειμένου: σύρετε προς τα κάτω (ή πατήστε τη γραμμή) για να δείτε όλη την εικόνα, προς τα πάνω για να ξαναβγεί */
+(function(){
+  const body=document.body;
+  function setMin(on){ body.classList.toggle('capmin',on); document.querySelectorAll('.grab').forEach(g=>g.setAttribute('aria-expanded',String(!on))); }
+  document.querySelectorAll('.caption').forEach(c=>{
+    const wrap=document.createElement('div'); wrap.className='cbody';
+    while(c.firstChild) wrap.appendChild(c.firstChild);
+    const g=document.createElement('button'); g.type='button'; g.className='grab';
+    g.setAttribute('aria-label','Απόκρυψη ή εμφάνιση κειμένου'); g.setAttribute('aria-expanded','true'); g.innerHTML='<i></i>';
+    const t=wrap.querySelector('.cap-title'), mini=document.createElement('div'); mini.className='mini';
+    mini.innerHTML='<b>▲</b><span></span>'; mini.querySelector('span').textContent=t?t.textContent:'Η ιστορία γίνεται εμπειρία';
+    c.append(g,mini,wrap);
+    g.addEventListener('click',()=>setMin(!body.classList.contains('capmin')));
+    mini.addEventListener('click',()=>setMin(false));
+    let y0=null, dy=0;
+    c.addEventListener('touchstart',e=>{ y0=e.touches[0].clientY; dy=0; },{passive:true});
+    c.addEventListener('touchmove',e=>{
+      if(y0===null) return; dy=e.touches[0].clientY-y0;
+      const min=body.classList.contains('capmin');
+      if((!min&&dy>8)||(min&&dy<-8)) e.preventDefault();
+    },{passive:false});
+    c.addEventListener('touchend',()=>{
+      const min=body.classList.contains('capmin');
+      if(!min&&dy>40) setMin(true); else if(min&&dy<-40) setMin(false);
+      y0=null;
+    });
+  });
 })();
 </script>
 </body>
